@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optivis-toolkit"
-version = "0.1.0"
-description = "A modular Python scientific computing, mathematical modeling, heuristic optimization, multi-criteria decision analysis, and publication-grade visualization toolkit."
+version = "2.0.0"
+description = "A modular Python scientific computing, MCM/ICM mathematical modeling (NSGA-II, ODE dynamics, rolling-CV forecasting, Shapley explainability, MCDA), LaTeX booktabs export, and publication-grade visualization toolkit."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,9 +18,15 @@ keywords = [
     "mcm-icm",
     "scientific-computing",
     "optimization",
+    "nsga2",
+    "pareto-front",
+    "ode-dynamics",
+    "time-series-forecasting",
+    "shapley-values",
     "topsis",
     "ahp",
     "grey-relational-analysis",
+    "latex-booktabs",
     "data-visualization",
     "matplotlib",
     "seaborn",

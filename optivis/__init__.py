@@ -1,6 +1,6 @@
-"""OptiVis-Toolkit: Scientific Computing, Mathematical Modeling & Publication Visualization."""
+"""OptiVis-Toolkit v2.0: Scientific Computing, MCM/ICM Mathematical Modeling & Publication Visualization."""
 
-from optivis import evaluation, optimizers, preprocessing, sciplot
+from optivis import evaluation, export, modeling, optimizers, preprocessing, sciplot
 from optivis.evaluation import (
     AHPAnalyzer,
     EntropyTOPSIS,
@@ -9,8 +9,15 @@ from optivis.evaluation import (
     SensitivityAnalyzer,
     combine_weights,
 )
+from optivis.export import export_latex_macros, to_booktabs_table
+from optivis.modeling import (
+    ModelExplainer,
+    ODESystem,
+    TimeSeriesBenchmarker,
+)
 from optivis.optimizers import (
     GA,
+    NSGA2,
     PSO,
     SA,
     AStarPlanner,
@@ -29,11 +36,13 @@ from optivis.preprocessing import (
     analyze_correlation,
 )
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
 
 __all__ = [
     "__version__",
     "evaluation",
+    "export",
+    "modeling",
     "optimizers",
     "preprocessing",
     "sciplot",
@@ -48,14 +57,20 @@ __all__ = [
     "GreyRelationalAnalysis",
     "GridMap",
     "MissingValueImputer",
+    "ModelExplainer",
     "MultiDimScaler",
+    "NSGA2",
+    "ODESystem",
     "OutlierDetector",
     "PSO",
     "ParticleSwarmOptimizer",
     "SA",
     "SensitivityAnalyzer",
     "SimulatedAnnealing",
+    "TimeSeriesBenchmarker",
     "analyze_correlation",
     "benchmarks",
     "combine_weights",
+    "export_latex_macros",
+    "to_booktabs_table",
 ]

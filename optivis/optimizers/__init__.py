@@ -14,6 +14,16 @@ from optivis.optimizers.base import (
     sphere,
 )
 from optivis.optimizers.ga import GA, GeneticAlgorithm
+from optivis.optimizers.nsga2 import (
+    NSGA2,
+    MultiObjectiveResult,
+    compute_crowding_distance,
+    compute_hypervolume,
+    fast_non_dominated_sort,
+    kursawe,
+    zdt1,
+    zdt2,
+)
 from optivis.optimizers.pathfinding import (
     AStarPlanner,
     Coord,
@@ -39,6 +49,8 @@ __all__ = [
     "GraphPathResult",
     "GridMap",
     "HeuristicName",
+    "MultiObjectiveResult",
+    "NSGA2",
     "ObjectiveFn",
     "OptimizationResult",
     "PSO",
@@ -48,8 +60,14 @@ __all__ = [
     "SimulatedAnnealing",
     "ackley",
     "benchmarks",
+    "compute_crowding_distance",
+    "compute_hypervolume",
+    "fast_non_dominated_sort",
     "himmelblau",
+    "kursawe",
     "rastrigin",
     "rosenbrock",
     "sphere",
+    "zdt1",
+    "zdt2",
 ]

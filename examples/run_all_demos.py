@@ -403,6 +403,19 @@ def main() -> None:
     run_sensitivity_demo()
     run_dynamic_animations_demo()
 
+    # v2.0 MCM/ICM A/C-track showcase figures (08..11)
+    from examples.run_v2_demos import (
+        run_forecast_demo,
+        run_nsga2_pareto_demo,
+        run_ode_dynamics_demo,
+        run_shap_explainability_demo,
+    )
+
+    run_nsga2_pareto_demo()
+    run_ode_dynamics_demo()
+    run_forecast_demo()
+    run_shap_explainability_demo()
+
     print("\nAll showcase figures and GIF animations generated successfully!")
 
 

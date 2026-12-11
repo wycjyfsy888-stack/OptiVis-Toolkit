@@ -5,9 +5,10 @@
 **Scientific Computing, Mathematical Modeling & Publication-Grade Visualization Toolkit in Python**  
 **面向数学建模竞赛（MCM/ICM）与科研论文的一站式 Python 算法与顶刊级可视化工具库**
 
+[![Version](https://img.shields.io/badge/Version-v2.0.0-1B365D?style=flat-square)](pyproject.toml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00A087?style=flat-square)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-Pytest%20Passing-3C5488?style=flat-square&logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-48%20Pytest%20Passing-3C5488?style=flat-square&logo=pytest&logoColor=white)](tests/)
 [![SciPlot](https://img.shields.io/badge/SciPlot-Nature%20%2F%20Science%20Style-E64B35?style=flat-square)](#visual-gallery--实测视觉成果展示)
 
 [**English**](#english-documentation) · [**简体中文**](#中文文档) · [**Visual Gallery / 实测图库**](#visual-gallery--实测视觉成果展示) · [**3-Line Quickstart / 三行上手**](#3-line-quickstart) · [**Architecture / 架构图**](#architecture--系统架构)
@@ -72,6 +73,30 @@
       <sub><b>MCM O-Award Signature MCDA Dashboard: AHP + Entropy-TOPSIS + GRA + Monte Carlo Rank Stability</b><br/>主客观组合权重（含 AHP CR 一致性校验）+ TOPSIS / 灰色关联双方法综合排序 + 400 次蒙特卡洛权重扰动排名稳定性热力矩阵</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/gallery/08_pareto_nsga2.png" alt="NSGA-II Multi-Objective Pareto Frontier and Hypervolume" width="100%"/>
+      <br/>
+      <sub><b>[v2.0] NSGA-II Pareto Front, Knee Optimum &amp; Hypervolume</b><br/>混合极小/极大双目标帕累托前沿、理想点（Utopia）、折中拐点（Knee Point）自动标注与超体积收敛曲线</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/gallery/09_ode_phase_ensemble.png" alt="Coupled ODE Uncertainty Bands and Phase Portrait" width="100%"/>
+      <br/>
+      <sub><b>[v2.0] Coupled ODE Uncertainty Ensemble &amp; Phase Portrait</b><br/>A 题连续动力学利器：蒙特卡洛 50%/95% 置信轨迹带 + 流场相平面图 + 雅可比特征值平衡点稳定性自动分类</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/gallery/10_forecast_comparison.png" alt="Rolling-Origin Time-Series Forecast Benchmark and Diagnostics" width="100%"/>
+      <br/>
+      <sub><b>[v2.0] Leakage-Free TimeSeriesSplit Forecast &amp; Diagnostics</b><br/>C 题防泄露滚动时间交叉验证（4 模型对比）+ 80%/95% 自助法预测区间 + 残差正态性/Ljung-Box 白噪声诊断</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/gallery/11_shap_explainability.png" alt="Shapley Global Bar and Beeswarm Attribution" width="100%"/>
+      <br/>
+      <sub><b>[v2.0] Model-Agnostic Shapley Explainability (Bar + Beeswarm)</b><br/>纯 NumPy 对偶置换采样（效率误差 &lt; 10⁻¹⁴，零 C 扩展依赖），全局特征重要度条形图 + 样本级蜂群分布</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -91,26 +116,33 @@ flowchart LR
     end
 
     subgraph O["2. optimizers/"]
-        O1["Heuristic Suite<br/>SA · GA · PSO + ConvergenceHistory"]
-        O2["Graph & Grid Planners<br/>A* (Octile/Euclid/Manhattan) · Dijkstra"]
+        O1["Single-Objective Heuristics<br/>SA · GA · PSO + ConvergenceHistory"]
+        O2["Multi-Objective &amp; Pathfinding<br/>NSGA-II (Pareto + HV) · A* · Dijkstra"]
     end
 
-    subgraph E["3. evaluation/"]
+    subgraph M["3. modeling/ (v2.0 A/C-Track)"]
+        M1["ODESystem<br/>RK45/Radau · MC Bands · Phase · Bifurcation"]
+        M2["TimeSeriesBenchmarker<br/>TimeSeriesSplit · Bootstrap PI · Ljung-Box"]
+        M3["ModelExplainer<br/>Exact-Efficiency Shapley · Perm Importance"]
+    end
+
+    subgraph E["4. evaluation/"]
         E1["Entropy Weight + TOPSIS<br/>Subjective/Objective Blending"]
         E2["AHPAnalyzer<br/>Eigen/Geom Weights · Saaty CR Diagnostics"]
-        E3["GreyRelationalAnalysis<br/>Deng's GRA Ranking & Factor Association"]
+        E3["GreyRelationalAnalysis<br/>Deng's GRA Ranking &amp; Factor Association"]
         E4["SensitivityAnalyzer<br/>OAT Tornado · 2D Surface · MC Rank Stability"]
     end
 
-    subgraph V["4. sciplot/"]
-        V1["Themes & Export<br/>Nature · Science · Lancet · Okabe-Ito<br/>300+ DPI PNG / PDF / SVG"]
-        V2["Statistical Plots<br/>CI Convergence · Split Heatmap<br/>Tornado · 3D Surface · MCDA Dashboard"]
-        V3["GIF Animators<br/>Pathfinding Wavefront · 2D Swarm Landscape"]
+    subgraph V["5. sciplot/ &amp; 6. export/"]
+        V1["Themes &amp; LaTeX Export<br/>Nature/Science/Okabe-Ito · 300 DPI + PDF<br/>booktabs Tables &amp; Auto-Metric Macros"]
+        V2["Publication Plots &amp; GIFs<br/>Pareto · Phase · Forecast · SHAP Beeswarm<br/>Heatmap · Tornado · 3D Surface · MCDA"]
     end
 
+    P --> M
     P --> E
     P --> V
     O --> V
+    M --> V
     E --> V
 ```
 
@@ -128,9 +160,11 @@ During high-intensity mathematical modeling competitions (**MCM/ICM**) and scien
 | Module | Core Capabilities | Key Classes & Functions |
 | :--- | :--- | :--- |
 | **`optivis.preprocessing`** | One-click missing-value imputation, multivariate anomaly detection & remediation, criterion direction positivization, multidimensional scaling, correlation p-value & VIF diagnostics | `DataPreprocessor`, `MissingValueImputer`, `OutlierDetector`, `MultiDimScaler`, `positivize_series`, `analyze_correlation`, `compute_vif` |
-| **`optivis.optimizers`** | Unified metaheuristic API with built-in `ConvergenceHistory` & population snapshot recording; 2D weighted-terrain & general graph shortest-path solvers | `SimulatedAnnealing` (`SA`), `GeneticAlgorithm` (`GA`), `ParticleSwarmOptimizer` (`PSO`), `AStarPlanner`, `DijkstraPlanner`, `GridMap`, `benchmarks` |
+| **`optivis.optimizers`** | Unified metaheuristic API (`SA`/`GA`/`PSO`), **NSGA-II multi-objective Pareto optimizer** (mixed min/max, knee-point detection, exact 2D Hypervolume), and 2D/graph pathfinding | `SA`, `GA`, `PSO`, `NSGA2`, `compute_hypervolume`, `AStarPlanner`, `DijkstraPlanner`, `GridMap`, `benchmarks`, `zdt1`, `zdt2`, `kursawe` |
+| **`optivis.modeling`** *(v2.0)* | A-track continuous ODE solver with Monte Carlo bands, Jacobian-classified phase portraits & bifurcation scans; C-track leakage-free `TimeSeriesSplit` forecasting + Ljung-Box diagnostics; model-agnostic exact-efficiency Shapley explainer | `ODESystem`, `lotka_volterra`, `seir_epidemic`, `van_der_pol`, `TimeSeriesBenchmarker`, `create_lag_features`, `ModelExplainer` |
 | **`optivis.evaluation`** | Objective Entropy weighting, TOPSIS, AHP with Saaty CR consistency test & pairwise inconsistency diagnostics, Deng's Grey Relational Analysis, OAT & 2D sensitivity + Monte Carlo rank stability | `EntropyTOPSIS`, `EntropyWeightMethod`, `combine_weights`, `AHPAnalyzer`, `GreyRelationalAnalysis`, `SensitivityAnalyzer` |
-| **`optivis.sciplot`** | Authentic *Nature* / *Science* / *Lancet* / *Okabe-Ito* palettes, 300+ DPI raster & PDF/SVG vector export, CI convergence curves with inset zoom, split bubble heatmaps, Tornado charts, dual 2D/3D surfaces, MCDA dashboards, and GIF animators | `apply_theme`, `sci_style`, `save_figure`, `plot_convergence_comparison`, `plot_correlation_heatmap`, `plot_tornado`, `plot_response_surface`, `plot_mcda_dashboard`, `animate_pathfinding_comparison`, `animate_swarm_convergence` |
+| **`optivis.sciplot`** | Authentic *Nature* / *Science* / *Lancet* / *Okabe-Ito* palettes, 300+ DPI raster & PDF/SVG vector export, **Pareto/HV, ODE phase/ensemble, rolling-CV forecast, SHAP beeswarm/waterfall**, CI convergence, heatmaps, Tornado, 3D surface, MCDA & GIFs | `apply_theme`, `sci_style`, `save_figure`, `plot_pareto_front`, `plot_ode_ensemble`, `plot_phase_portrait`, `plot_bifurcation`, `plot_forecast_comparison`, `plot_shap_summary`, `plot_shap_waterfall`, `plot_convergence_comparison`, `plot_correlation_heatmap`, `plot_tornado`, `plot_response_surface`, `plot_mcda_dashboard` |
+| **`optivis.export`** *(v2.0)* | One-click COMAP-ready LaTeX `booktabs` three-line tables (idempotent math-safe escaping + bold-best) and single-source-of-truth `\newcommand` metric macros | `to_booktabs_table`, `export_latex_macros`, `escape_latex` |
 
 ### Installation
 
@@ -206,7 +240,7 @@ pytest -v
 
 项目遵循高内聚、低耦合的工程规范，全量提供 **Python Type Hints**、详尽注释、`pyproject.toml` 标准打包配置与完整的 `pytest` 单元测试，开箱即可完成从“脏数据清洗 → 启发式/路径优化 → 综合评价与灵敏度校验 → *Nature/Science* 风格高颜值图表与动态 GIF 导出”的全链路工作流。
 
-### 四大核心模块一览
+### 六大核心模块一览（v2.0）
 
 1. **`optivis/preprocessing/`（数据预处理流水线）**
    - **一键缺失值插补**（`MissingValueImputer`）：支持均值、中位数、众数、KNN、MICE 多重迭代插补及时间序列插值，并输出清洗前后缺失审计报告。
@@ -214,21 +248,28 @@ pytest -v
    - **指标正向化与多维归一化**（`MultiDimScaler` / `positivize_series`）：支持极小型、中间型、区间型指标一键正向化，并提供 `MinMax`、`Z-score`、`Robust`、`L2 向量归一化` 与 `MaxAbs`。
    - **统计相关性与共线性诊断**（`analyze_correlation` / `compute_vif`）：同步输出 Pearson/Spearman/Kendall 相关系数矩阵、双尾检验 `p-value`、显著性星号与方差膨胀因子（VIF）。
 
-2. **`optivis/optimizers/`（启发式与路径优化算法库）**
-   - **统一元启发式接口**（`BaseHeuristicOptimizer`）：无缝切换 **模拟退火（`SA`）**、**实数编码遗传算法（`GA`，含锦标赛选择、BLX-α 交叉与精英保留）** 和 **粒子群优化（`PSO`，含线性衰减惯性权重与速度限幅）**。
-   - **内置收敛追踪器**（`ConvergenceHistory`）：自动记录每代最优值、种群均值、最优坐标及可选种群快照（直接驱动 2D 寻优动态 GIF）。
-   - **图论与网格路径规划**（`AStarPlanner` / `DijkstraPlanner` / `GridMap`）：同时支持 2D 含障碍物/多代价地形网格（支持 4/8 邻域与防穿角约束）和一般加权有向/无向图，完整记录节点扩展序列用于动画回放。
+2. **`optivis/optimizers/`（单/多目标启发式与路径优化）**
+   - **统一元启发式接口**（`BaseHeuristicOptimizer`）：无缝切换 **模拟退火（`SA`）**、**实数编码遗传算法（`GA`）** 和 **粒子群优化（`PSO`）**，内置收敛追踪器。
+   - **NSGA-II 多目标帕累托优化器（v2.0 新增）**：支持混合极大/极小多目标（SBX 交叉 + 多项式变异 + 快速非支配排序 + 拥挤距离），自动追踪精确 2D 超体积收敛并定位折中拐点（Knee Point）。
+   - **图论与网格路径规划**（`AStarPlanner` / `DijkstraPlanner` / `GridMap`）：支持 2D 障碍+高代价地形网格与一般加权图，记录搜索波前用于动画回放。
 
-3. **`optivis/evaluation/`（综合评价与决策模块）**
-   - **熵权法 + TOPSIS**（`EntropyWeightMethod` / `EntropyTOPSIS`）：自动完成指标正向化、信息熵客观赋权、正负理想解距离及相对贴近度排序；支持 `combine_weights` 实现主观+客观组合赋权。
-   - **层次分析法**（`AHPAnalyzer`）：支持特征值法/几何平均法/算术平均法求权，自动执行 Saaty 一致性检验（`CI` / `RI` / `CR < 0.10`），并在未通过时自动定位偏差最大的判断矩阵元素对。
-   - **灰色关联分析**（`GreyRelationalAnalysis`）：支持面向方案排序的理想序列关联度计算与面向因子挖掘的母序列关联分析。
-   - **灵敏度扰动分析器**（`SensitivityAnalyzer`）：涵盖单因素 OAT 扰动（含无量纲弹性系数）、双参数响应曲面网格扫描以及蒙特卡洛权重扰动排名稳定性验证（平均 Spearman $\rho$ 与 Top-1 保持率）。
+3. **`optivis/modeling/`（v2.0 新增：美赛 A/C 题核心建模引擎）**
+   - **连续动力学求解与稳定性分析（`ODESystem`）**：封装 `RK45/Radau/BDF` 积分器、蒙特卡洛参数不确定性 50%/95% 置信轨迹带、2D 相平面流场 + 雅可比特征值平衡点分类以及 1D 分岔扫描（内置 Lotka-Volterra / SEIR / Van der Pol 预设）。
+   - **防泄露滚动时序预测基准（`TimeSeriesBenchmarker`）**：严格采用 `TimeSeriesSplit` 杜绝未来数据泄露，内置 4 类基线模型滚动对比、递归多步残差自助法 80%/95% 预测区间与 Shapiro-Wilk / Ljung-Box 残差诊断。
+   - **模型无关可解释性（`ModelExplainer`）**：基于对偶置换采样的精确效率 Shapley 值（$\max |\sum \phi_j + \phi_0 - f(x)| < 10^{-14}$，纯 NumPy 零 C 扩展依赖）与带 95% 置信区间的置换重要度。
 
-4. **`optivis/sciplot/`（美赛 O 奖 / 科研顶刊级绘图引擎）**
-   - **顶刊配色与矢量导出**（`apply_theme` / `sci_style` / `save_figure`）：内置 *Nature (NPG)*、*Science (AAAS)*、*The Lancet* 与色盲友好的 *Okabe-Ito* 色板，支持 300+ DPI PNG 及 TrueType 内嵌 PDF / SVG 矢量图一键同步保存。
-   - **五大科研图表模板**：多算法 95% 置信区间收敛带状图（含尾部放大插图与终值箱线散点图）、上下三角分离式显著性气泡相关性热力图、双向灵敏度龙卷风图、2D 等值线 + 3D 响应曲面双联图、MCDA 综合评价与排名稳定性三联仪表盘。
-   - **双动态 GIF 演示引擎**：路径规划搜索波前对比动画（Dijkstra vs. A*）与 2D 群体智能收敛地形动画。
+4. **`optivis/evaluation/`（综合评价与决策模块）**
+   - **熵权法 + TOPSIS**（`EntropyWeightMethod` / `EntropyTOPSIS`）+ 主客观组合赋权 `combine_weights`。
+   - **层次分析法（`AHPAnalyzer`）**：自动执行 Saaty `CR < 0.10` 一致性检验与最大偏差元素定位。
+   - **灰色关联分析（`GreyRelationalAnalysis`）** 与 **灵敏度分析器（`SensitivityAnalyzer`）**（OAT 龙卷风、2D 响应曲面、蒙特卡洛权重排名稳定性）。
+
+5. **`optivis/sciplot/`（美赛 O 奖 / 科研顶刊级绘图引擎）**
+   - 内置 *Nature (NPG)*、*Science (AAAS)*、*The Lancet*、*Okabe-Ito* 色板，支持 300+ DPI PNG 及 TrueType 内嵌 PDF / SVG 矢量图一键导出。
+   - 共计 **11 套高颜值模板与动图**：包含 v2.0 新增的 **NSGA-II 帕累托与超体积双联图、ODE 置信带 + 相平面图、3 联时序预测与残差诊断面板、SHAP 双栏条形+蜂群图 & 瀑布图**，以及收敛带状图、分离式气泡热力图、龙卷风图、2D/3D 曲面、MCDA 三联仪表盘与双动态 GIF。
+
+6. **`optivis/export/`（v2.0 新增：LaTeX `booktabs` 论文直连导出）**
+   - `to_booktabs_table`：自动把 `DataFrame` 转为 COMAP 规范三线表（幂等防冲突数学转义 + 自动最优值/最优行加粗 + 表注）。
+   - `export_latex_macros`：将关键模型数值导出为 `\newcommand` 单源宏，彻底杜绝摘要、正文与表格数字打架。
 
 ### 仓库目录结构
 
@@ -237,14 +278,17 @@ OptiVis-Toolkit/
 ├── optivis/
 │   ├── __init__.py
 │   ├── preprocessing/          # 数据清洗、异常值检测、正向化归一化、相关性与 VIF
-│   ├── optimizers/             # SA / GA / PSO 统一优化器 + A* / Dijkstra 路径规划
+│   ├── optimizers/             # SA / GA / PSO + NSGA-II 多目标帕累托 + A* / Dijkstra
+│   ├── modeling/               # [v2.0] ODE 动力学、TimeSeriesSplit 滚动预测、Shapley 可解释性
 │   ├── evaluation/             # 熵权 TOPSIS、AHP 一致性校验、灰色关联、灵敏度分析
-│   └── sciplot/                # Nature/Science 配色主题、静态顶刊图与动态 GIF 引擎
+│   ├── sciplot/                # Nature/Science 配色主题、11 套顶刊图与动态 GIF 引擎
+│   └── export/                 # [v2.0] LaTeX booktabs 三线表与单源数值宏导出
 ├── examples/
-│   └── run_all_demos.py        # 一键跑通四大模块并导出全部实测图表与动图
+│   ├── run_all_demos.py        # 一键跑通全部模块并导出 11 套实测图表与动图
+│   └── run_v2_demos.py         # 单独复现 v2.0 四大美赛 A/C 题重磅图（08..11）
 ├── assets/
-│   └── gallery/                # 实测 300 DPI PNG 配图与动态 GIF 作品集
-├── tests/                      # 覆盖全部模块的 pytest 单元测试套件
+│   └── gallery/                # 实测 300 DPI PNG 配图（9 张）与动态 GIF（2 张）
+├── tests/                      # 覆盖全部六大模块的 48 项 pytest 单元测试（0 warnings）
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
