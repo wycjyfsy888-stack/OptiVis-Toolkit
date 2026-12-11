@@ -70,6 +70,7 @@ def to_booktabs_table(
     include_index: bool = True,
     index_name: str | None = None,
     position: str = "H",
+    tabcolsep: str | None = None,
 ) -> str:
     """Convert a pandas DataFrame into a COMAP-ready LaTeX ``booktabs`` three-line table.
 
@@ -101,9 +102,16 @@ def to_booktabs_table(
 
     if col_align is None:
         if use_tabularx:
-            col_align = "@{} X " + " ".join(["c"] * (total_cols - 1)) + " @{}" if total_cols > 1 else "@{} X @{}"
+            lead_col = r">{\raggedright\arraybackslash}X"
+            col_align = (
+                f"@{{}} {lead_col} " + " ".join(["c"] * (total_cols - 1)) + " @{}"
+                if total_cols > 1
+                else f"@{{}} {lead_col} @{{}}"
+            )
         else:
             col_align = "l" + "c" * (total_cols - 1)
+
+    resolved_tabcolsep = tabcolsep if tabcolsep is not None else ("3.2pt" if total_cols >= 6 else "4.5pt")
 
     # Precompute best value positions per column
     best_targets: dict[str, set[int]] = {}
@@ -156,7 +164,7 @@ def to_booktabs_table(
         f"    \\caption{{{escape_latex(caption)}}}",
         f"    \\label{{{label}}}",
         "    \\small",
-        "    \\setlength{\\tabcolsep}{4.5pt}",
+        f"    \\setlength{{\\tabcolsep}}{{{resolved_tabcolsep}}}",
         env_open,
         "        \\toprule",
         header_line,

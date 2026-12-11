@@ -47,6 +47,12 @@ def test_to_booktabs_table_output_and_bolding(tmp_path) -> None:
     assert r" & 1 \\" in tex
     assert "1.0000" not in tex
     assert r"\label{tab:cv_test}" in tex
+    assert r">{\raggedright\arraybackslash}X" in tex
+    assert r"\setlength{\tabcolsep}{4.5pt}" in tex
+
+    wide_df = df.assign(Extra=1.0)
+    wide_tex = to_booktabs_table(wide_df, caption="Wide table.", label="tab:wide")
+    assert r"\setlength{\tabcolsep}{3.2pt}" in wide_tex
 
 
 def test_export_latex_macros(tmp_path) -> None:

@@ -96,8 +96,17 @@ def _draw_phase_on_axis(
             zorder=7,
         )
 
-    ax.set_xlim(float(phase.X.min()), float(phase.X.max()))
-    ax.set_ylim(float(phase.Y.min()), float(phase.Y.max()))
+    x_min, x_max = float(phase.X.min()), float(phase.X.max())
+    y_min, y_max = float(phase.Y.min()), float(phase.Y.max())
+    x_span = max(x_max - x_min, 1e-9)
+    y_span = max(y_max - y_min, 1e-9)
+    # Add subtle padding when an equilibrium sits directly on an axis boundary (e.g. origin saddle)
+    pad_left = 0.035 * x_span if any(eq.coords[0] <= x_min + 0.025 * x_span for eq in phase.equilibria) else 0.0
+    pad_right = 0.035 * x_span if any(eq.coords[0] >= x_max - 0.025 * x_span for eq in phase.equilibria) else 0.0
+    pad_bottom = 0.045 * y_span if any(eq.coords[1] <= y_min + 0.025 * y_span for eq in phase.equilibria) else 0.0
+    pad_top = 0.045 * y_span if any(eq.coords[1] >= y_max - 0.025 * y_span for eq in phase.equilibria) else 0.0
+    ax.set_xlim(x_min - pad_left, x_max + pad_right)
+    ax.set_ylim(y_min - pad_bottom, y_max + pad_top)
     ax.set_xlabel(phase.state_names[0])
     ax.set_ylabel(phase.state_names[1])
     if seen_labels:
