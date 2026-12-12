@@ -7,6 +7,7 @@ from optivis.evaluation import (
     EntropyWeightMethod,
     GreyRelationalAnalysis,
     SensitivityAnalyzer,
+    SobolResult,
     combine_weights,
 )
 from optivis.export import export_latex_macros, to_booktabs_table
@@ -67,6 +68,7 @@ __all__ = [
     "SA",
     "SensitivityAnalyzer",
     "SimulatedAnnealing",
+    "SobolResult",
     "TimeSeriesBenchmarker",
     "analyze_correlation",
     "benchmarks",

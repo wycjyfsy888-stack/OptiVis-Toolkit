@@ -1,4 +1,4 @@
-"""Sensitivity visualization: Tornado charts and dual 2D-contour / 3D response surfaces."""
+"""Sensitivity visualization: Tornado charts, Saltelli-Sobol variance charts, and dual 2D/3D response surfaces."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 
-from optivis.evaluation.sensitivity import SurfaceResult, TornadoResult
+from optivis.evaluation.sensitivity import SobolResult, SurfaceResult, TornadoResult
 from optivis.sciplot.theme import PaletteName, save_figure, sci_style
 
 
@@ -288,3 +288,146 @@ def plot_response_surface(
             save_figure(fig, save_path, dpi=dpi, vector_formats=vector_formats)
 
         return fig, axes_out
+
+
+def plot_sobol_indices(
+    result: SobolResult,
+    *,
+    title: str = "Saltelli–Sobol Global Variance Decomposition ($S_1$ vs. $S_T$)",
+    xlabel: str = "Sobol Sensitivity Index (Fraction of Output Variance)",
+    max_params: int = 12,
+    show_interactions: bool = True,
+    palette: PaletteName = "nature",
+    figsize: tuple[float, float] | None = None,
+    save_path: str | Path | None = None,
+    dpi: int = 300,
+    vector_formats: Sequence[str] | None = None,
+) -> tuple[Figure, Axes]:
+    """Plot publication-grade paired horizontal bars for First-Order ($S_1$) and Total-Order ($S_T$) Sobol indices."""
+    df = result.table.head(max_params).iloc[::-1].reset_index(drop=True)  # Largest ST on top
+    if figsize is None:
+        figsize = (9.4, max(4.3, 0.62 * len(df) + 1.8))
+
+    with sci_style(palette=palette) as colors:
+        fig, ax = plt.subplots(figsize=figsize)
+        s1_color = colors[2] if len(colors) > 2 else "#4DBBD5"  # Sky/teal for S1 main effect
+        st_color = colors[1]                                     # Deep navy for ST total effect
+
+        y_pos = np.arange(len(df), dtype=float)
+        bar_h = 0.34
+
+        s1_vals = df["S1"].to_numpy(dtype=float)
+        st_vals = df["ST"].to_numpy(dtype=float)
+        s1_err = df["S1_conf"].to_numpy(dtype=float)
+        st_err = df["ST_conf"].to_numpy(dtype=float)
+
+        ax.barh(
+            y_pos + bar_h / 2.0,
+            s1_vals,
+            height=bar_h,
+            xerr=s1_err,
+            color=s1_color,
+            alpha=0.90,
+            edgecolor="#FFFFFF",
+            linewidth=0.7,
+            error_kw={"ecolor": "#334E68", "elinewidth": 1.0, "capsize": 2.4, "alpha": 0.85},
+            label=r"First-Order Main Effect ($S_1$, 95% CI)",
+            zorder=3,
+        )
+        ax.barh(
+            y_pos - bar_h / 2.0,
+            st_vals,
+            height=bar_h,
+            xerr=st_err,
+            color=st_color,
+            alpha=0.92,
+            edgecolor="#FFFFFF",
+            linewidth=0.7,
+            error_kw={"ecolor": "#1F2933", "elinewidth": 1.0, "capsize": 2.4, "alpha": 0.90},
+            label=r"Total-Order Effect ($S_T$, 95% CI)",
+            zorder=3,
+        )
+
+        max_bar = float(max(np.max(s1_vals + s1_err), np.max(st_vals + st_err), 0.1))
+        min_bar = float(min(0.0, np.min(s1_vals - s1_err)))
+        x_right = max_bar * (1.46 if show_interactions else 1.24)
+        ax.set_xlim(min(0.0, min_bar - 0.025), max(x_right, 0.25))
+        ax.axvline(0.0, color="#1F2933", linewidth=0.9, zorder=4)
+
+        offset = 0.016 * max(x_right, 0.25)
+        for i in range(len(df)):
+            s1_v = float(s1_vals[i])
+            st_v = float(st_vals[i])
+            s1_tip = max(s1_v, 0.0) + float(s1_err[i])
+            st_tip = max(st_v, 0.0) + float(st_err[i])
+            ax.text(
+                s1_tip + offset,
+                y_pos[i] + bar_h / 2.0,
+                f"{s1_v:.3f}",
+                va="center",
+                ha="left",
+                fontsize=8.1,
+                color="#334E68",
+            )
+            ax.text(
+                st_tip + offset,
+                y_pos[i] - bar_h / 2.0,
+                f"{st_v:.3f}",
+                va="center",
+                ha="left",
+                fontsize=8.2,
+                fontweight="bold",
+                color="#1F2933",
+            )
+            if show_interactions:
+                inter = float(df["interaction"].iloc[i])
+                badge_x = max_bar * 1.21
+                is_strong = inter >= 0.03
+                ax.text(
+                    badge_x,
+                    y_pos[i],
+                    rf"$\Delta_{{\mathrm{{int}}}} = {inter:.3f}$",
+                    va="center",
+                    ha="left",
+                    fontsize=8.0,
+                    fontweight="bold" if is_strong else "normal",
+                    color="#9B2C2C" if is_strong else "#486581",
+                    bbox={
+                        "boxstyle": "round,pad=0.22",
+                        "facecolor": "#FFF5F5" if is_strong else "#F0F4F8",
+                        "edgecolor": "#FEB2B2" if is_strong else "#BCCCDC",
+                        "linewidth": 0.7,
+                    },
+                )
+
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(df["parameter"], fontsize=9.6, fontweight="bold")
+        ax.set_xlabel(xlabel)
+        ax.set_title(title, pad=26)
+        ax.set_ylim(-0.62, len(df) - 0.35)
+        ax.grid(axis="y", visible=False)
+        ax.legend(
+            loc="lower left",
+            bbox_to_anchor=(0.0, 1.01),
+            ncol=2,
+            frameon=False,
+            fontsize=8.5,
+            columnspacing=1.4,
+            handlelength=1.8,
+        )
+        ax.text(
+            1.0,
+            1.022,
+            f"Saltelli QMC  |  N = {result.n_evaluations:,} evals",
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=8.1,
+            color="#334E68",
+            bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F8FAFC", "edgecolor": "#CBD5E1", "lw": 0.7},
+        )
+
+        fig.tight_layout()
+        if save_path is not None:
+            save_figure(fig, save_path, dpi=dpi, vector_formats=vector_formats)
+        return fig, ax

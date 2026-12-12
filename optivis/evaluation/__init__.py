@@ -5,6 +5,7 @@ from optivis.evaluation.gra import GRANormalization, GRAResult, GreyRelationalAn
 from optivis.evaluation.sensitivity import (
     RankStabilityResult,
     SensitivityAnalyzer,
+    SobolResult,
     SurfaceResult,
     TornadoResult,
 )
@@ -30,6 +31,7 @@ __all__ = [
     "RankStabilityResult",
     "SAATY_RI",
     "SensitivityAnalyzer",
+    "SobolResult",
     "SurfaceResult",
     "TOPSISResult",
     "TornadoResult",

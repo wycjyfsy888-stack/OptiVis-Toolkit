@@ -140,3 +140,69 @@ def test_sensitivity_oat_surface_and_rank_stability() -> None:
     )
     assert stab.top1_stability == pytest.approx(1.0)
     assert np.allclose(stab.rank_probabilities.sum(axis=1), 1.0)
+
+
+def test_saltelli_sobol_matches_analytical_ishigami() -> None:
+    """Verify Saltelli-Sobol S1/ST against the exact analytical Ishigami benchmark (a=7, b=0.1)."""
+    a, b = 7.0, 0.1
+
+    def ishigami_vec(X: np.ndarray) -> np.ndarray:
+        return np.sin(X[:, 0]) + a * (np.sin(X[:, 1]) ** 2) + b * (X[:, 2] ** 4) * np.sin(X[:, 0])
+
+    def ishigami_scalar(p: dict[str, float]) -> float:
+        return float(np.sin(p["x1"]) + a * (np.sin(p["x2"]) ** 2) + b * (p["x3"] ** 4) * np.sin(p["x1"]))
+
+    bounds = {"x1": (-np.pi, np.pi), "x2": (-np.pi, np.pi), "x3": (-np.pi, np.pi)}
+    res_vec = SensitivityAnalyzer.sobol_sensitivity(
+        ishigami_vec,
+        bounds,
+        n_base=2048,
+        n_bootstrap=100,
+        vectorized=True,
+        seed=2027,
+    )
+    assert res_vec.n_evaluations == 2048 * 5
+    by_name = res_vec.table.set_index("parameter")
+
+    # Exact analytical values for Ishigami(a=7, b=0.1):
+    # S1 = [0.3139, 0.4424, 0.0000], ST = [0.5576, 0.4424, 0.2437]
+    assert by_name.loc["x1", "S1"] == pytest.approx(0.3139, abs=0.025)
+    assert by_name.loc["x2", "S1"] == pytest.approx(0.4424, abs=0.025)
+    assert by_name.loc["x3", "S1"] == pytest.approx(0.0, abs=0.025)
+    assert by_name.loc["x1", "ST"] == pytest.approx(0.5576, abs=0.025)
+    assert by_name.loc["x2", "ST"] == pytest.approx(0.4424, abs=0.025)
+    assert by_name.loc["x3", "ST"] == pytest.approx(0.2437, abs=0.025)
+    assert by_name.loc["x3", "interaction"] > 0.20
+
+    # Scalar & vectorized paths must match identically for the same seed and n_base
+    res_sc = SensitivityAnalyzer.sobol_sensitivity(
+        ishigami_scalar,
+        bounds,
+        n_base=128,
+        n_bootstrap=40,
+        vectorized=False,
+        seed=7,
+    )
+    res_v2 = SensitivityAnalyzer.sobol_sensitivity(
+        ishigami_vec,
+        bounds,
+        n_base=128,
+        n_bootstrap=40,
+        vectorized=True,
+        seed=7,
+    )
+    assert np.allclose(res_sc.table["ST"].to_numpy(), res_v2.table["ST"].to_numpy())
+
+    # Centered estimator must maintain tight S1 CIs even under a large constant offset (+1000)
+    res_shifted = SensitivityAnalyzer.sobol_sensitivity(
+        lambda X: ishigami_vec(X) + 1000.0,
+        bounds,
+        n_base=512,
+        n_bootstrap=60,
+        vectorized=True,
+        seed=2027,
+    )
+    assert float(res_shifted.table["S1_conf"].max()) < 0.12
+
+    with pytest.raises(ValueError, match="power of 2"):
+        SensitivityAnalyzer.sobol_sensitivity(ishigami_vec, bounds, n_base=100, vectorized=True)

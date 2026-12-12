@@ -27,6 +27,7 @@ from optivis.sciplot import (
     plot_correlation_heatmap,
     plot_mcda_dashboard,
     plot_response_surface,
+    plot_sobol_indices,
     plot_tornado,
     save_figure,
 )
@@ -84,6 +85,19 @@ def test_plot_sensitivity_and_mcda(tmp_path: Path) -> None:
     plt.close(fig_s)
     assert len(axes_s) == 2
     assert s_path.exists() and s_path.stat().st_size > 1000
+
+    sobol = SensitivityAnalyzer.sobol_sensitivity(
+        fn,
+        {"x": (1.0, 3.0), "y": (2.0, 4.0), "z": (0.5, 1.5)},
+        n_base=128,
+        n_bootstrap=40,
+        seed=17,
+    )
+    sb_path = tmp_path / "sobol.png"
+    fig_sb, _ = plot_sobol_indices(sobol, save_path=sb_path, dpi=100, vector_formats=["pdf"])
+    plt.close(fig_sb)
+    assert sb_path.exists() and sb_path.stat().st_size > 1000
+    assert (tmp_path / "sobol.pdf").exists()
 
     df = pd.DataFrame(
         {"C1": [10, 20, 30], "C2": [80, 60, 40], "C3": [5, 7, 9]},

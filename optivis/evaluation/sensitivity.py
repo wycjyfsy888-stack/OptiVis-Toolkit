@@ -1,4 +1,4 @@
-"""Sensitivity perturbation analyzer: OAT Tornado, 2D response surfaces, and rank stability."""
+"""Sensitivity perturbation analyzer: OAT Tornado, Saltelli-Sobol global variance decomposition, 2D surfaces, and rank stability."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Callable, Mapping
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
-from scipy.stats import spearmanr
+from scipy.stats import qmc, spearmanr
 
 
 @dataclass
@@ -48,11 +48,24 @@ class RankStabilityResult:
     n_trials: int
 
 
+@dataclass
+class SobolResult:
+    """Result from Saltelli-Sobol global variance-based sensitivity analysis."""
+
+    table: pd.DataFrame
+    n_base: int
+    n_evaluations: int
+    output_mean: float
+    output_std: float
+    total_variance: float
+
+
 class SensitivityAnalyzer:
     """Perturbation-based sensitivity analysis for mathematical models and decision matrices.
 
-    Provides three complementary analyses commonly required in MCM/ICM papers:
+    Provides four complementary analyses commonly required in MCM/ICM papers:
     - One-at-a-time (OAT) perturbation tables for Tornado charts;
+    - Saltelli-Sobol global variance decomposition (S1 main effect & ST total effect);
     - 2D parameter sweep grids for contour / 3D surface plots;
     - Monte Carlo weight-perturbation rank stability testing.
     """
@@ -219,4 +232,134 @@ class SensitivityAnalyzer:
             top1_stability=top1_matches / float(n_trials),
             perturbation_scale=perturbation_scale,
             n_trials=n_trials,
+        )
+
+    @staticmethod
+    def sobol_sensitivity(
+        model_fn: Callable[[dict[str, float]], float] | Callable[[NDArray[np.float64]], NDArray[np.float64]],
+        bounds: Mapping[str, tuple[float, float]],
+        *,
+        n_base: int = 1024,
+        n_bootstrap: int = 200,
+        vectorized: bool = False,
+        seed: int = 42,
+    ) -> SobolResult:
+        """Compute Saltelli-Sobol global sensitivity indices (S1 & ST) via scrambled Sobol QMC.
+
+        Implements the Saltelli (2010) first-order estimator and the strictly non-negative
+        Jansen (1999) total-order estimator across ``n_base * (k + 2)`` quasi-Monte Carlo
+        evaluations, with 95% bootstrap confidence intervals.
+
+        Parameters
+        ----------
+        model_fn : Callable
+            Scalar ``fn(params_dict) -> float`` when ``vectorized=False``, or array
+            ``fn(X) -> y`` accepting shape ``(N, k)`` when ``vectorized=True``.
+        bounds : Mapping[str, tuple[float, float]]
+            Ordered parameter names mapped to ``(low, high)`` uniform uncertainty bounds.
+        n_base : int
+            Base QMC sample size (must be a power of 2 >= 32, e.g., 512, 1024, 2048).
+        n_bootstrap : int
+            Number of bootstrap resamples for 95% confidence half-widths.
+        vectorized : bool
+            If True, evaluate ``model_fn`` directly on ``(N, k)`` NumPy arrays.
+        seed : int
+            Random seed for scrambled Sobol sequence and bootstrap resampling.
+        """
+        names = list(bounds.keys())
+        k = len(names)
+        if k < 2:
+            raise ValueError("Saltelli-Sobol sensitivity requires at least 2 parameters.")
+        if n_base < 32 or (n_base & (n_base - 1)) != 0:
+            raise ValueError("n_base must be a power of 2 >= 32 (e.g., 256, 512, 1024, 2048).")
+        if n_bootstrap < 10:
+            raise ValueError("n_bootstrap must be at least 10.")
+
+        lows = np.empty(k, dtype=np.float64)
+        highs = np.empty(k, dtype=np.float64)
+        for idx, name in enumerate(names):
+            lo, hi = float(bounds[name][0]), float(bounds[name][1])
+            if not (np.isfinite(lo) and np.isfinite(hi) and hi > lo):
+                raise ValueError(f"Invalid bounds for parameter '{name}': ({lo}, {hi}).")
+            lows[idx] = lo
+            highs[idx] = hi
+
+        m = int(round(np.log2(n_base)))
+        sampler = qmc.Sobol(d=2 * k, scramble=True, seed=seed)
+        unit = sampler.random_base2(m=m)
+        A = lows + unit[:, :k] * (highs - lows)
+        B = lows + unit[:, k:] * (highs - lows)
+
+        def _eval_batch(X: NDArray[np.float64]) -> NDArray[np.float64]:
+            if vectorized:
+                arr = np.asarray(model_fn(X), dtype=np.float64)  # type: ignore[arg-type]
+                if arr.shape != (X.shape[0],):
+                    raise ValueError(f"Vectorized model_fn must return shape ({X.shape[0]},), got {arr.shape}.")
+                return arr
+            return np.fromiter(
+                (float(model_fn({names[c]: float(row[c]) for c in range(k)})) for row in X),  # type: ignore[arg-type]
+                dtype=np.float64,
+                count=X.shape[0],
+            )
+
+        yA = _eval_batch(A)
+        yB = _eval_batch(B)
+        yAB = np.empty((k, n_base), dtype=np.float64)
+        for i in range(k):
+            AB_i = A.copy()
+            AB_i[:, i] = B[:, i]
+            yAB[i] = _eval_batch(AB_i)
+
+        pooled = np.concatenate([yA, yB])
+        out_mean = float(np.mean(pooled))
+        total_var = float(np.var(pooled, ddof=1))
+        out_std = float(np.sqrt(max(total_var, 0.0)))
+        if total_var <= 1e-18:
+            raise ValueError("Model output variance is numerically zero across the specified bounds.")
+
+        # Center outputs before Saltelli S1 estimation to eliminate mean-induced variance inflation
+        yA_c = yA - out_mean
+        yB_c = yB - out_mean
+        yAB_c = yAB - out_mean
+
+        rng = np.random.default_rng(seed + 1009)
+        boot_idx = rng.integers(0, n_base, size=(n_bootstrap, n_base))
+        yA_b = yA_c[boot_idx]
+        yB_b = yB_c[boot_idx]
+        var_b = np.var(np.concatenate([yA_b, yB_b], axis=1), axis=1, ddof=1)
+        var_b = np.maximum(var_b, 1e-18)
+
+        rows: list[dict[str, float | str]] = []
+        for i, name in enumerate(names):
+            yAB_i = yAB_c[i]
+            # Centered Saltelli (2010) first-order & Jansen (1999) total-order estimators
+            s1 = float(np.mean(yB_c * (yAB_i - yA_c)) / total_var)
+            st = float(0.5 * np.mean((yA_c - yAB_i) ** 2) / total_var)
+
+            yAB_ib = yAB_i[boot_idx]
+            s1_boot = np.mean(yB_b * (yAB_ib - yA_b), axis=1) / var_b
+            st_boot = 0.5 * np.mean((yA_b - yAB_ib) ** 2, axis=1) / var_b
+
+            s1_conf = float(1.96 * np.std(s1_boot, ddof=1))
+            st_conf = float(1.96 * np.std(st_boot, ddof=1))
+
+            rows.append(
+                {
+                    "parameter": name,
+                    "S1": s1,
+                    "S1_conf": s1_conf,
+                    "ST": st,
+                    "ST_conf": st_conf,
+                    "interaction": max(0.0, st - s1),
+                }
+            )
+
+        table = pd.DataFrame(rows).sort_values("ST", ascending=False).reset_index(drop=True)
+        return SobolResult(
+            table=table,
+            n_base=n_base,
+            n_evaluations=n_base * (k + 2),
+            output_mean=out_mean,
+            output_std=out_std,
+            total_variance=total_var,
         )
