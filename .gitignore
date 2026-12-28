@@ -40,9 +40,8 @@ Desktop.ini
 !assets/gallery/*.png
 !assets/gallery/*.gif
 
-# Local private data drop-zone & generated outputs (never push to GitHub)
-inbox/*
-!inbox/.gitkeep
-outputs/*
-!outputs/.gitkeep
+# Local AI agent rules, private data drop-zone & generated outputs (never push to GitHub)
+.agent/
+inbox/
+outputs/
 

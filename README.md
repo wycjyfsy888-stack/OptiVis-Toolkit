@@ -155,7 +155,7 @@ flowchart LR
 
 During high-intensity mathematical modeling competitions (**MCM/ICM**) and scientific research projects, teams repeatedly spend precious hours stitching together boilerplate preprocessing scripts, tuning inconsistent heuristic implementations, verifying AHP consistency matrices by hand, and fighting raw Matplotlib defaults to produce publication-ready figures.
 
-**`OptiVis-Toolkit`** unifies the entire modeling lifecycle into four clean, type-annotated, thoroughly tested Python subpackages:
+**`OptiVis-Toolkit`** unifies the entire modeling lifecycle into six clean, type-annotated, thoroughly tested Python subpackages:
 
 | Module | Core Capabilities | Key Classes & Functions |
 | :--- | :--- | :--- |
@@ -222,7 +222,7 @@ animate_pathfinding_comparison(grid, start, goal, res, save_path="pathfinding.gi
 ### Reproduce All Gallery Demos & Run Unit Tests
 
 ```bash
-# Generate all 5 high-DPI PNG figures + 2 dynamic GIF animations in assets/gallery/
+# Generate all 9 high-DPI PNG figures + 2 dynamic GIF animations in assets/gallery/
 python examples/run_all_demos.py
 
 # Run the complete pytest test suite
