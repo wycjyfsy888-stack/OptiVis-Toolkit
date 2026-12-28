@@ -5,10 +5,10 @@
 **Scientific Computing, Mathematical Modeling & Publication-Grade Visualization Toolkit in Python**  
 **面向数学建模竞赛（MCM/ICM）与科研论文的一站式 Python 算法与顶刊级可视化工具库**
 
-[![Version](https://img.shields.io/badge/Version-v2.0.0-1B365D?style=flat-square)](pyproject.toml)
+[![Version](https://img.shields.io/badge/Version-v2.1.0-1B365D?style=flat-square)](https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00A087?style=flat-square)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-48%20Pytest%20Passing-3C5488?style=flat-square&logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-49%20Pytest%20Passing-3C5488?style=flat-square&logo=pytest&logoColor=white)](tests/)
 [![SciPlot](https://img.shields.io/badge/SciPlot-Nature%20%2F%20Science%20Style-E64B35?style=flat-square)](#visual-gallery--实测视觉成果展示)
 
 [**English**](#english-documentation) · [**简体中文**](#中文文档) · [**Visual Gallery / 实测图库**](#visual-gallery--实测视觉成果展示) · [**3-Line Quickstart / 三行上手**](#3-line-quickstart) · [**Architecture / 架构图**](#architecture--系统架构)
@@ -288,7 +288,7 @@ OptiVis-Toolkit/
 │   └── run_v2_demos.py         # 单独复现 v2.0 四大美赛 A/C 题重磅图（08..11）
 ├── assets/
 │   └── gallery/                # 实测 300 DPI PNG 配图（9 张）与动态 GIF（2 张）
-├── tests/                      # 覆盖全部六大模块的 48 项 pytest 单元测试（0 warnings）
+├── tests/                      # 覆盖全部六大模块的 49 项 pytest 单元测试（0 warnings）
 ├── pyproject.toml
 ├── LICENSE
 └── README.md

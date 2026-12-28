@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optivis-toolkit"
-version = "2.0.0"
+version = "2.1.0"
 description = "A modular Python scientific computing, MCM/ICM mathematical modeling (NSGA-II, ODE dynamics, rolling-CV forecasting, Shapley explainability, MCDA), LaTeX booktabs export, and publication-grade visualization toolkit."
 readme = "README.md"
 license = "MIT"

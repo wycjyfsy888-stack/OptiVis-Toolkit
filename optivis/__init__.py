@@ -37,7 +37,7 @@ from optivis.preprocessing import (
     analyze_correlation,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "__version__",
