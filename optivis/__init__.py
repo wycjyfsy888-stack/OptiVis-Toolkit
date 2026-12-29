@@ -1,4 +1,4 @@
-"""OptiVis-Toolkit v2.0: Scientific Computing, MCM/ICM Mathematical Modeling & Publication Visualization."""
+"""OptiVis-Toolkit v2.2: Modular Scientific Computing, Optimization & Publication Visualization."""
 
 from optivis import evaluation, export, modeling, optimizers, preprocessing, sciplot
 from optivis.evaluation import (
@@ -37,7 +37,7 @@ from optivis.preprocessing import (
     analyze_correlation,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "__version__",

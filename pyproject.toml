@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optivis-toolkit"
-version = "2.1.0"
-description = "A modular Python scientific computing, MCM/ICM mathematical modeling (NSGA-II, ODE dynamics, rolling-CV forecasting, Shapley explainability, MCDA), LaTeX booktabs export, and publication-grade visualization toolkit."
+version = "2.2.0"
+description = "A modular Python scientific computing, multi-objective optimization (NSGA-II, PSO/GA/SA, ODE ensembles, rolling-CV forecasting, pure-NumPy Shapley, MCDA/Sobol), LaTeX booktabs export, and Nature/Science publication visualization toolkit."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,22 +14,22 @@ authors = [
     { name = "wycjyfsy888-stack", email = "wycjyfsy888@gmail.com" }
 ]
 keywords = [
-    "mathematical-modeling",
-    "mcm-icm",
     "scientific-computing",
+    "scientific-visualization",
+    "publication-figures",
+    "mathematical-modeling",
     "optimization",
     "nsga2",
     "pareto-front",
     "ode-dynamics",
     "time-series-forecasting",
     "shapley-values",
+    "sensitivity-analysis",
     "topsis",
     "ahp",
-    "grey-relational-analysis",
     "latex-booktabs",
-    "data-visualization",
     "matplotlib",
-    "seaborn",
+    "agent-skills",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -53,9 +53,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/wycjyfsy888-stack/OptiVis-Toolkit"
+Homepage = "https://wycjyfsy888-stack.github.io/OptiVis-Toolkit/"
 Repository = "https://github.com/wycjyfsy888-stack/OptiVis-Toolkit"
 Issues = "https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/issues"
+
+[project.scripts]
+optivis = "optivis.cli:main"
 
 [project.optional-dependencies]
 dev = [

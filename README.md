@@ -2,19 +2,31 @@
 
 # OptiVis-Toolkit
 
-**Scientific Computing, Mathematical Modeling & Publication-Grade Visualization Toolkit in Python**  
-**面向数学建模竞赛（MCM/ICM）与科研论文的一站式 Python 算法与顶刊级可视化工具库**
+**Deterministic Scientific Computing, Multi-Objective Optimization & Publication-Grade Visualization Toolkit in Python**  
+**一站式 Python 科学计算、多目标优化、灵敏度分析与顶刊级科研可视化引擎**
 
 [![Live Showcase](https://img.shields.io/badge/Showcase-GitHub%20Pages-0EA5E9?style=flat-square&logo=githubpages&logoColor=white)](https://wycjyfsy888-stack.github.io/OptiVis-Toolkit/)
-[![Version](https://img.shields.io/badge/Version-v2.1.0-1B365D?style=flat-square)](https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/releases)
+[![Version](https://img.shields.io/badge/Version-v2.2.0-1B365D?style=flat-square)](https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00A087?style=flat-square)](LICENSE)
 [![CI](https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/actions/workflows/ci.yml)
-[![SciPlot](https://img.shields.io/badge/SciPlot-Nature%20%2F%20Science%20Style-E64B35?style=flat-square)](#visual-gallery--实测视觉成果展示)
+[![Companion QA: figgate](https://img.shields.io/badge/Figure%20QA-figgate%20v1.0-E11D48?style=flat-square)](https://github.com/wycjyfsy888-stack/figgate)
 
-[**English**](#english-documentation) · [**简体中文**](#中文文档) · [**Visual Gallery / 实测图库**](#visual-gallery--实测视觉成果展示) · [**3-Line Quickstart / 三行上手**](#3-line-quickstart) · [**Architecture / 架构图**](#architecture--系统架构)
+[**English**](#english-documentation) · [**简体中文**](#中文文档) · [**Visual Gallery / 实测图库**](#visual-gallery--实测视觉成果展示) · [**10-Second CLI**](#10-second-zero-install-cli) · [**Architecture / 架构图**](#architecture--系统架构)
 
 </div>
+
+---
+
+## 10-Second Zero-Install CLI
+
+Generate a 300-DPI Nature-style convergence figure (PNG + Vector PDF) and a ready-to-paste LaTeX `booktabs` summary table in one command:
+
+```bash
+uvx --from git+https://github.com/wycjyfsy888-stack/OptiVis-Toolkit.git optivis demo --style nature --out ./demo_figs
+```
+
+> **Agent Skill Ready**: Includes a root [`SKILL.md`](./SKILL.md) for Claude Code, Cursor, Antigravity & Codex, plus [`CITATION.cff`](./CITATION.cff) for academic citation. Pair with [**`figgate`**](https://github.com/wycjyfsy888-stack/figgate) to run zero-execution Nature/Science/IEEE/NeurIPS pre-submission checks on exported PDFs.
 
 ---
 
@@ -71,31 +83,31 @@
     <td align="center" colspan="2">
       <img src="assets/gallery/03_mcda_evaluation_dashboard.png" alt="MCDA AHP Entropy-TOPSIS GRA Rank Stability Dashboard" width="94%"/>
       <br/>
-      <sub><b>MCM O-Award Signature MCDA Dashboard: AHP + Entropy-TOPSIS + GRA + Monte Carlo Rank Stability</b><br/>主客观组合权重（含 AHP CR 一致性校验）+ TOPSIS / 灰色关联双方法综合排序 + 400 次蒙特卡洛权重扰动排名稳定性热力矩阵</sub>
+      <sub><b>Multi-Criteria Decision Dashboard: AHP + Entropy-TOPSIS + GRA + Monte Carlo Rank Stability</b><br/>主客观组合权重（含 AHP CR 一致性校验）+ TOPSIS / 灰色关联双方法综合排序 + 400 次蒙特卡洛权重扰动排名稳定性热力矩阵</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="assets/gallery/08_pareto_nsga2.png" alt="NSGA-II Multi-Objective Pareto Frontier and Hypervolume" width="100%"/>
       <br/>
-      <sub><b>[v2.0] NSGA-II Pareto Front, Knee Optimum &amp; Hypervolume</b><br/>混合极小/极大双目标帕累托前沿、理想点（Utopia）、折中拐点（Knee Point）自动标注与超体积收敛曲线</sub>
+      <sub><b>NSGA-II Pareto Front, Knee Optimum &amp; Hypervolume</b><br/>混合极小/极大双目标帕累托前沿、理想点（Utopia）、折中拐点（Knee Point）自动标注与超体积收敛曲线</sub>
     </td>
     <td align="center" width="50%">
       <img src="assets/gallery/09_ode_phase_ensemble.png" alt="Coupled ODE Uncertainty Bands and Phase Portrait" width="100%"/>
       <br/>
-      <sub><b>[v2.0] Coupled ODE Uncertainty Ensemble &amp; Phase Portrait</b><br/>A 题连续动力学利器：蒙特卡洛 50%/95% 置信轨迹带 + 流场相平面图 + 雅可比特征值平衡点稳定性自动分类</sub>
+      <sub><b>Coupled ODE Uncertainty Ensemble &amp; Phase Portrait</b><br/>连续动力学利器：蒙特卡洛 50%/95% 置信轨迹带 + 流场相平面图 + 雅可比特征值平衡点稳定性自动分类</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="assets/gallery/10_forecast_comparison.png" alt="Rolling-Origin Time-Series Forecast Benchmark and Diagnostics" width="100%"/>
       <br/>
-      <sub><b>[v2.0] Leakage-Free TimeSeriesSplit Forecast &amp; Diagnostics</b><br/>C 题防泄露滚动时间交叉验证（4 模型对比）+ 80%/95% 自助法预测区间 + 残差正态性/Ljung-Box 白噪声诊断</sub>
+      <sub><b>Leakage-Free TimeSeriesSplit Forecast &amp; Diagnostics</b><br/>防泄露滚动时间交叉验证（4 模型对比）+ 80%/95% 自助法预测区间 + 残差正态性/Ljung-Box 白噪声诊断</sub>
     </td>
     <td align="center" width="50%">
       <img src="assets/gallery/11_shap_explainability.png" alt="Shapley Global Bar and Beeswarm Attribution" width="100%"/>
       <br/>
-      <sub><b>[v2.0] Model-Agnostic Shapley Explainability (Bar + Beeswarm)</b><br/>纯 NumPy 对偶置换采样（效率误差 &lt; 10⁻¹⁴，零 C 扩展依赖），全局特征重要度条形图 + 样本级蜂群分布</sub>
+      <sub><b>Model-Agnostic Shapley Explainability (Bar + Beeswarm)</b><br/>纯 NumPy 对偶置换采样（效率误差 &lt; 10⁻¹⁴，零 C 扩展依赖），全局特征重要度条形图 + 样本级蜂群分布</sub>
     </td>
   </tr>
 </table>

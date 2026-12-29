@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "OptiVis-Toolkit: Modular Scientific Computing, Multi-Objective Optimization & Publication Visualization in Python"
+message: "If you use OptiVis-Toolkit in your research or publications, please cite it using this metadata."
+type: software
+authors:
+  - alias: "wycjyfsy888-stack"
+    family-names: "Far"
+repository-code: "https://github.com/wycjyfsy888-stack/OptiVis-Toolkit"
+url: "https://wycjyfsy888-stack.github.io/OptiVis-Toolkit/"
+license: MIT
+version: "2.2.0"
+date-released: "2026-12-29"
+keywords:
+  - scientific-computing
+  - scientific-visualization
+  - optimization
+  - nsga2
+  - sensitivity-analysis
+  - shapley-values
+  - matplotlib
+  - latex-booktabs
