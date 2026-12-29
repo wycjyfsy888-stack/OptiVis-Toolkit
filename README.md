@@ -5,6 +5,7 @@
 **Scientific Computing, Mathematical Modeling & Publication-Grade Visualization Toolkit in Python**  
 **面向数学建模竞赛（MCM/ICM）与科研论文的一站式 Python 算法与顶刊级可视化工具库**
 
+[![Live Showcase](https://img.shields.io/badge/Showcase-GitHub%20Pages-0EA5E9?style=flat-square&logo=githubpages&logoColor=white)](https://wycjyfsy888-stack.github.io/OptiVis-Toolkit/)
 [![Version](https://img.shields.io/badge/Version-v2.1.0-1B365D?style=flat-square)](https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00A087?style=flat-square)](LICENSE)
@@ -169,6 +170,10 @@ During high-intensity mathematical modeling competitions (**MCM/ICM**) and scien
 ### Installation
 
 ```bash
+# Direct one-line install from GitHub
+pip install git+https://github.com/wycjyfsy888-stack/OptiVis-Toolkit.git
+
+# Or editable install for local development & running tests
 git clone https://github.com/wycjyfsy888-stack/OptiVis-Toolkit.git
 cd OptiVis-Toolkit
 python -m venv .venv

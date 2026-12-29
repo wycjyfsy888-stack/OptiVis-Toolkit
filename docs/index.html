@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiVis-Toolkit — Scientific Computing, Modeling &amp; Top-Journal Visualization</title>
+  <meta name="description" content="Modular Python toolkit for mathematical modeling (MCM/ICM), NSGA-II / PSO / A* optimization, ODE dynamics, Shapley explainability, and Nature/Science 300-DPI publication visualization." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #11192c;
+      --surface-2: #17233d;
+      --border: #253456;
+      --text: #e6edf8;
+      --muted: #93a6c8;
+      --accent: #38bdf8;
+      --teal: #10b981;
+      --coral: #f97316;
+      --purple: #8b5cf6;
+      --code-bg: #070c17;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56,189,248,.16), transparent 65%), var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.85);
+      border-bottom: 1px solid rgba(37, 52, 86, 0.7);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 62px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem; color: var(--text);
+    }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      box-shadow: 0 0 12px rgba(56,189,248,.7);
+    }
+    .nav-links { display: flex; gap: 22px; font-size: .92rem; color: var(--muted); }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .badge-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 22px;
+    }
+    .badge-row img { height: 22px; border-radius: 4px; }
+    h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      font-weight: 800; letter-spacing: -0.025em;
+      background: linear-gradient(120deg, #ffffff 30%, #7dd3fc 75%, #34d399 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      max-width: 780px; margin: 0 auto 10px;
+      font-size: 1.1rem; color: var(--text); font-weight: 500;
+    }
+    .hero-zh {
+      max-width: 740px; margin: 0 auto 28px;
+      font-size: .98rem; color: var(--muted);
+    }
+    .cta-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: .94rem;
+      border: 1px solid var(--border); transition: transform .15s, border-color .15s, background .15s;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, .32);
+    }
+    .btn-secondary { background: var(--surface); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--surface-2); }
+
+    .install-bar {
+      display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px 10px 18px; max-width: 100%;
+    }
+    .install-bar code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: .88rem; color: #7dd3fc; word-break: break-all;
+    }
+    .copy-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 11px; font-size: .8rem; font-weight: 600; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: #fff; }
+
+    /* Stats strip */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 40px 0 20px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; text-align: center;
+    }
+    .stat-num { font-size: 1.75rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+
+    /* Section headings */
+    section { padding: 52px 0 20px; }
+    .sec-head { margin-bottom: 26px; }
+    .sec-tag {
+      display: inline-block; font-size: .76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--teal); margin-bottom: 6px;
+    }
+    h2 { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.015em; }
+    .sec-desc { color: var(--muted); margin-top: 6px; font-size: .95rem; }
+
+    /* Gallery */
+    .gif-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px; margin-bottom: 22px;
+    }
+    .fig-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .18s, border-color .18s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,.65); }
+    .fig-wrap {
+      background: #ffffff; padding: 10px; cursor: zoom-in;
+      display: flex; align-items: center; justify-content: center; min-height: 220px;
+    }
+    .fig-wrap img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .card-body { padding: 14px 16px 16px; }
+    .card-title { font-size: .97rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
+    .card-meta { font-size: .84rem; color: var(--muted); }
+    .pill {
+      display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; margin-bottom: 6px;
+      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.3);
+    }
+    .pill.v2 { background: rgba(16,185,129,.14); color: #6ee7b7; border-color: rgba(16,185,129,.35); }
+
+    /* Modules */
+    .mod-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .mod-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px;
+    }
+    .mod-card h3 { font-size: 1.02rem; font-family: "JetBrains Mono", Consolas, monospace; color: #7dd3fc; margin-bottom: 8px; }
+    .mod-card p { font-size: .88rem; color: var(--muted); margin-bottom: 10px; }
+    .mod-apis { font-family: "JetBrains Mono", Consolas, monospace; font-size: .78rem; color: #cbd5e1; line-height: 1.6; }
+
+    /* Code tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 14px; border-radius: 9px; font-size: .86rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56,189,248,.16); color: #fff; border-color: var(--accent); }
+    .code-box {
+      position: relative; background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; overflow-x: auto;
+    }
+    .code-box pre {
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: .87rem;
+      color: #e2e8f0; line-height: 1.65;
+    }
+    .code-box .copy-btn { position: absolute; top: 14px; right: 14px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      background: rgba(5, 9, 20, 0.92); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 94vw; max-height: 92vh; text-align: center;
+    }
+    .lightbox-inner img {
+      max-width: 92vw; max-height: 82vh; background: #fff; padding: 10px;
+      border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    }
+    .lightbox-caption { color: #cbd5e1; margin-top: 10px; font-size: .92rem; }
+
+    footer {
+      margin-top: 64px; padding: 28px 0 42px;
+      border-top: 1px solid var(--border); text-align: center;
+      color: var(--muted); font-size: .88rem;
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand"><span class="brand-dot"></span> OptiVis-Toolkit</div>
+      <div class="nav-links">
+        <a href="#animations">Animations</a>
+        <a href="#gallery">300-DPI Gallery</a>
+        <a href="#modules">6 Subpackages</a>
+        <a href="#quickstart">3-Line Quickstart</a>
+        <a href="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <a href="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/actions/workflows/ci.yml" target="_blank" rel="noopener">
+          <img src="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+        </a>
+        <a href="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/releases" target="_blank" rel="noopener">
+          <img src="https://img.shields.io/badge/Release-v2.1.0-1B365D?style=flat-square" alt="v2.1.0" />
+        </a>
+        <img src="https://img.shields.io/badge/Python-3.10%20|%203.11%20|%203.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+        <img src="https://img.shields.io/badge/License-MIT-00A087?style=flat-square" alt="MIT License" />
+      </div>
+
+      <h1>OptiVis-Toolkit</h1>
+      <p class="hero-sub">Scientific Computing, MCM/ICM Mathematical Modeling &amp; Nature/Science Publication Visualization in Python</p>
+      <p class="hero-zh">面向数学建模竞赛与科研论文的一站式模块化 Python 工具库：数据清洗、启发式与多目标优化、动力学/时序/可解释建模、综合评价灵敏度分析、LaTeX 三线表与 300-DPI 顶刊出图。</p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit" target="_blank" rel="noopener">Star on GitHub</a>
+        <a class="btn btn-secondary" href="#gallery">Explore 300-DPI Gallery</a>
+        <a class="btn btn-secondary" href="https://github.com/wycjyfsy888-stack" target="_blank" rel="noopener">Author Profile (Far)</a>
+      </div>
+
+      <div class="install-bar">
+        <code id="install-cmd">pip install git+https://github.com/wycjyfsy888-stack/OptiVis-Toolkit.git</code>
+        <button class="copy-btn" onclick="copyText('install-cmd', this)">Copy</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Modular Subpackages</div></div>
+        <div class="stat-card"><div class="stat-num">49</div><div class="stat-label">CI-Verified Pytest Tests</div></div>
+        <div class="stat-card"><div class="stat-num">300 DPI</div><div class="stat-label">PNG + Vector PDF + GIF</div></div>
+        <div class="stat-card"><div class="stat-num">0 C-Ext</div><div class="stat-label">Pure-Python Scientific Stack</div></div>
+      </div>
+    </section>
+
+    <section id="animations">
+      <div class="sec-head">
+        <span class="sec-tag">Live Algorithm Dynamics</span>
+        <h2>Dynamic Pathfinding &amp; Swarm Convergence Animations</h2>
+        <p class="sec-desc">All figures and animations are generated end-to-end by <code>examples/run_all_demos.py</code>. Click any visual to inspect full resolution.</p>
+      </div>
+      <div class="gif-grid">
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/06_pathfinding_astar_vs_dijkstra.gif" alt="Dijkstra vs A* Grid Pathfinding Animation" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">Pathfinding GIF</span>
+            <div class="card-title">Grid Path Planning: Dijkstra vs. A* (Octile)</div>
+            <p class="card-meta">3.38&times; fewer expanded nodes (440 vs. 1,487) at identical optimal cost 58.28 across high-cost terrain.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/07_pso_landscape_convergence.gif" alt="PSO 2D Ackley Convergence Animation" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">Swarm Dynamics GIF</span>
+            <div class="card-title">2D PSO Swarm Convergence on Ackley Landscape</div>
+            <p class="card-meta">Synchronized particle trajectory evolution on a multimodal contour landscape with real-time best/mean fitness curves.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="sec-head">
+        <span class="sec-tag">Publication-Ready Gallery</span>
+        <h2>9 Top-Journal Static Figures (300 DPI · Nature / Science Style)</h2>
+        <p class="sec-desc">Colorblind-safe palettes, clean typographic hierarchy, and dual PNG + vector PDF export out of the box.</p>
+      </div>
+      <div class="fig-grid">
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/08_pareto_nsga2.png" alt="NSGA-II Multi-Objective Pareto Frontier and Hypervolume" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill v2">v2.0 · Multi-Objective</span>
+            <div class="card-title">NSGA-II Pareto Frontier, Knee Optimum &amp; Hypervolume</div>
+            <p class="card-meta">Mixed min/max objectives with Utopia point, Knee compromise detection, and exact 2D Hypervolume convergence.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/09_ode_phase_ensemble.png" alt="Coupled ODE Uncertainty Bands and Phase Portrait" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill v2">v2.0 · Continuous Dynamics</span>
+            <div class="card-title">Coupled ODE Uncertainty Ensemble &amp; Phase Portrait</div>
+            <p class="card-meta">Monte Carlo 50%/95% trajectory envelopes paired with vector field phase portraits and Jacobian stability classification.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/10_forecast_comparison.png" alt="Rolling-Origin Time-Series Forecast Benchmark and Diagnostics" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill v2">v2.0 · Time Series</span>
+            <div class="card-title">Leakage-Free TimeSeriesSplit Forecast &amp; Diagnostics</div>
+            <p class="card-meta">4-model rolling-origin CV benchmark, 80%/95% residual bootstrap prediction intervals, and Ljung-Box diagnostics.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/11_shap_explainability.png" alt="Shapley Global Bar and Beeswarm Attribution" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill v2">v2.0 · Explainable ML</span>
+            <div class="card-title">Pure-NumPy Shapley Attribution (Bar + Beeswarm)</div>
+            <p class="card-meta">Antithetic permutation sampling with exact efficiency error &lt; 10<sup>-14</sup> and zero C-extension build pain.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/03_mcda_evaluation_dashboard.png" alt="MCDA AHP Entropy-TOPSIS GRA Dashboard" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">MCDA Signature</span>
+            <div class="card-title">AHP + Entropy-TOPSIS + GRA + Monte Carlo Rank Stability</div>
+            <p class="card-meta">Combined subjective/objective weights (Saaty CR verified) with 400-trial weight-perturbation rank heatmap.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/02_convergence_comparison.png" alt="Multi-Algorithm Convergence Comparison" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">Heuristic Benchmark</span>
+            <div class="card-title">Multi-Algorithm Convergence (95% CI + Tail Zoom)</div>
+            <p class="card-meta">Multi-seed PSO / GA / SA benchmark on 5D Rastrigin with inset zoom and terminal distribution boxplots.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/01_correlation_heatmap.png" alt="Split Correlation and Significance Heatmap" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">Statistical Matrix</span>
+            <div class="card-title">Split Bubble &amp; Significance Correlation Matrix</div>
+            <p class="card-meta">Upper-triangle proportional bubbles for |r| paired with lower-triangle exact values and p-value stars (* / ** / ***).</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/04_sensitivity_tornado.png" alt="OAT Sensitivity Tornado Chart" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">Sensitivity</span>
+            <div class="card-title">One-At-a-Time (OAT) Sensitivity Tornado Chart</div>
+            <p class="card-meta">&plusmn;20% bidirectional perturbation bars with baseline reference, net swing, and dimensionless local elasticity badges.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fig-wrap" onclick="openLightbox(this)">
+            <img src="https://raw.githubusercontent.com/wycjyfsy888-stack/OptiVis-Toolkit/main/assets/gallery/05_sensitivity_surface.png" alt="2D Contour and 3D Response Surface" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill">Sensitivity</span>
+            <div class="card-title">Dual 2D Iso-Contour &amp; 3D Response Surface</div>
+            <p class="card-meta">Coupled two-parameter sensitivity landscape combining filled iso-contours with 3D surface projection.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="modules">
+      <div class="sec-head">
+        <span class="sec-tag">Modular Architecture</span>
+        <h2>Six Clean, Type-Annotated Subpackages</h2>
+        <p class="sec-desc">Zero ad-hoc glue scripts: every stage plugs cleanly into the next and exports directly to paper-ready assets.</p>
+      </div>
+      <div class="mod-grid">
+        <div class="mod-card">
+          <h3>optivis.preprocessing</h3>
+          <p>Missing-value imputation, multivariate outlier remediation, direction positivization, scaling, correlation p-values &amp; VIF.</p>
+          <div class="mod-apis">DataPreprocessor · MissingValueImputer · OutlierDetector · MultiDimScaler · compute_vif</div>
+        </div>
+        <div class="mod-card">
+          <h3>optivis.optimizers</h3>
+          <p>Unified SA / GA / PSO heuristics, NSGA-II multi-objective Pareto optimization with exact 2D Hypervolume, and A* / Dijkstra planning.</p>
+          <div class="mod-apis">SA · GA · PSO · NSGA2 · compute_hypervolume · AStarPlanner · DijkstraPlanner</div>
+        </div>
+        <div class="mod-card">
+          <h3>optivis.modeling</h3>
+          <p>Coupled ODE uncertainty ensembles &amp; phase portraits, leakage-free TimeSeriesSplit forecasting, and exact-efficiency Shapley attribution.</p>
+          <div class="mod-apis">ODESystem · TimeSeriesBenchmarker · ModelExplainer · lotka_volterra · seir_epidemic</div>
+        </div>
+        <div class="mod-card">
+          <h3>optivis.evaluation</h3>
+          <p>Entropy-TOPSIS, AHP with Saaty CR diagnostics, Deng's Grey Relational Analysis, OAT/2D/Saltelli-Sobol sensitivity &amp; MC rank stability.</p>
+          <div class="mod-apis">EntropyTOPSIS · AHPAnalyzer · GreyRelationalAnalysis · SensitivityAnalyzer</div>
+        </div>
+        <div class="mod-card">
+          <h3>optivis.sciplot</h3>
+          <p>Nature / Science / Lancet / Okabe-Ito themes, 300-DPI PNG + PDF/SVG vector export, 11 publication plotters &amp; GIF animators.</p>
+          <div class="mod-apis">sci_style · save_figure · plot_pareto_front · plot_mcda_dashboard · plot_shap_summary</div>
+        </div>
+        <div class="mod-card">
+          <h3>optivis.export</h3>
+          <p>One-click LaTeX <code>booktabs</code> three-line tables (math-safe escaping + bold-best) and single-source <code>\newcommand</code> metric macros.</p>
+          <div class="mod-apis">to_booktabs_table · export_latex_macros · escape_latex</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="sec-head">
+        <span class="sec-tag">3-Line Quickstart</span>
+        <h2>From Raw Data to Publication Figure in 3 Lines</h2>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(0, this)">1. Clean + Heatmap</button>
+        <button class="tab-btn" onclick="showTab(1, this)">2. PSO / GA / SA Benchmark</button>
+        <button class="tab-btn" onclick="showTab(2, this)">3. TOPSIS + Tornado</button>
+        <button class="tab-btn" onclick="showTab(3, this)">4. A* vs Dijkstra GIF</button>
+      </div>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyText('code-display', this)">Copy</button>
+        <pre id="code-display"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-caption" id="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      Built by <a href="https://github.com/wycjyfsy888-stack" target="_blank" rel="noopener">Far (wycjyfsy888-stack)</a> · MIT License ·
+      <a href="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit" target="_blank" rel="noopener">Source Repository</a> ·
+      <a href="https://github.com/wycjyfsy888-stack/OptiVis-Toolkit/releases" target="_blank" rel="noopener">Releases (v2.1.0)</a>
+    </div>
+  </footer>
+
+  <script>
+    const SNIPPETS = [
+`from optivis.preprocessing import DataPreprocessor
+from optivis.sciplot import plot_correlation_heatmap
+
+report = DataPreprocessor(impute_strategy="knn", outlier_method="isolation_forest").run(df_raw)
+plot_correlation_heatmap(report.correlation, style="split", save_path="corr.png", vector_formats=["pdf"])`,
+
+`from optivis.optimizers import PSO, GA, SA, benchmarks
+from optivis.sciplot import plot_convergence_comparison
+
+runs = {name: [cls(seed=i).optimize(benchmarks.rastrigin, [(-5.12, 5.12)] * 5) for i in range(10)]
+        for name, cls in [("PSO", PSO), ("GA", GA), ("SA", SA)]}
+plot_convergence_comparison(runs, band_mode="ci95", show_inset=True, save_path="convergence.png")`,
+
+`from optivis.evaluation import EntropyTOPSIS, SensitivityAnalyzer
+from optivis.sciplot import plot_tornado
+
+topsis = EntropyTOPSIS().evaluate(sites_df, directions={"Cost": "negative", "Yield": "positive"})
+tornado = SensitivityAnalyzer.one_at_a_time(my_model_fn, base_params, perturbation=0.20)
+plot_tornado(tornado, save_path="tornado.png", vector_formats=["pdf"])`,
+
+`from optivis.optimizers import GridMap, DijkstraPlanner, AStarPlanner
+from optivis.sciplot import animate_pathfinding_comparison
+
+grid, start, goal = GridMap.create_demo_map()
+res = [DijkstraPlanner().plan_grid(grid, start, goal), AStarPlanner("octile").plan_grid(grid, start, goal)]
+animate_pathfinding_comparison(grid, start, goal, res, save_path="pathfinding.gif")`
+    ];
+
+    const codeEl = document.getElementById("code-display");
+    codeEl.textContent = SNIPPETS[0];
+
+    function showTab(idx, btn) {
+      codeEl.textContent = SNIPPETS[idx];
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function copyText(id, btn) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      });
+    }
+
+    function openLightbox(wrap) {
+      const img = wrap.querySelector("img");
+      document.getElementById("lightbox-img").src = img.src;
+      document.getElementById("lightbox-cap").textContent = img.alt;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLightbox();
+    });
+  </script>
+</body>
+</html>
