@@ -133,7 +133,7 @@ flowchart LR
         O2["Multi-Objective &amp; Pathfinding<br/>NSGA-II (Pareto + HV) · A* · Dijkstra"]
     end
 
-    subgraph M["3. modeling/ (v2.0 A/C-Track)"]
+    subgraph M["3. modeling/ (Dynamics · Forecasting · XAI)"]
         M1["ODESystem<br/>RK45/Radau · MC Bands · Phase · Bifurcation"]
         M2["TimeSeriesBenchmarker<br/>TimeSeriesSplit · Bootstrap PI · Ljung-Box"]
         M3["ModelExplainer<br/>Exact-Efficiency Shapley · Perm Importance"]
@@ -166,7 +166,7 @@ flowchart LR
 
 ### Why `OptiVis-Toolkit`?
 
-During high-intensity mathematical modeling competitions (**MCM/ICM**) and scientific research projects, teams repeatedly spend precious hours stitching together boilerplate preprocessing scripts, tuning inconsistent heuristic implementations, verifying AHP consistency matrices by hand, and fighting raw Matplotlib defaults to produce publication-ready figures.
+In scientific research, quantitative modeling, and engineering optimization workflows, teams repeatedly spend precious hours stitching together boilerplate preprocessing scripts, tuning inconsistent heuristic implementations, verifying AHP consistency matrices by hand, and fighting raw Matplotlib defaults to produce publication-ready figures.
 
 **`OptiVis-Toolkit`** unifies the entire modeling lifecycle into six clean, type-annotated, thoroughly tested Python subpackages:
 
@@ -174,10 +174,10 @@ During high-intensity mathematical modeling competitions (**MCM/ICM**) and scien
 | :--- | :--- | :--- |
 | **`optivis.preprocessing`** | One-click missing-value imputation, multivariate anomaly detection & remediation, criterion direction positivization, multidimensional scaling, correlation p-value & VIF diagnostics | `DataPreprocessor`, `MissingValueImputer`, `OutlierDetector`, `MultiDimScaler`, `positivize_series`, `analyze_correlation`, `compute_vif` |
 | **`optivis.optimizers`** | Unified metaheuristic API (`SA`/`GA`/`PSO`), **NSGA-II multi-objective Pareto optimizer** (mixed min/max, knee-point detection, exact 2D Hypervolume), and 2D/graph pathfinding | `SA`, `GA`, `PSO`, `NSGA2`, `compute_hypervolume`, `AStarPlanner`, `DijkstraPlanner`, `GridMap`, `benchmarks`, `zdt1`, `zdt2`, `kursawe` |
-| **`optivis.modeling`** *(v2.0)* | A-track continuous ODE solver with Monte Carlo bands, Jacobian-classified phase portraits & bifurcation scans; C-track leakage-free `TimeSeriesSplit` forecasting + Ljung-Box diagnostics; model-agnostic exact-efficiency Shapley explainer | `ODESystem`, `lotka_volterra`, `seir_epidemic`, `van_der_pol`, `TimeSeriesBenchmarker`, `create_lag_features`, `ModelExplainer` |
+| **`optivis.modeling`** *(v2.0)* | Continuous ODE solver with Monte Carlo bands, Jacobian-classified phase portraits & bifurcation scans; leakage-free `TimeSeriesSplit` forecasting + Ljung-Box diagnostics; model-agnostic exact-efficiency Shapley explainer | `ODESystem`, `lotka_volterra`, `seir_epidemic`, `van_der_pol`, `TimeSeriesBenchmarker`, `create_lag_features`, `ModelExplainer` |
 | **`optivis.evaluation`** | Objective Entropy weighting, TOPSIS, AHP with Saaty CR consistency test & pairwise inconsistency diagnostics, Deng's Grey Relational Analysis, OAT & 2D sensitivity + Monte Carlo rank stability | `EntropyTOPSIS`, `EntropyWeightMethod`, `combine_weights`, `AHPAnalyzer`, `GreyRelationalAnalysis`, `SensitivityAnalyzer` |
 | **`optivis.sciplot`** | Authentic *Nature* / *Science* / *Lancet* / *Okabe-Ito* palettes, 300+ DPI raster & PDF/SVG vector export, **Pareto/HV, ODE phase/ensemble, rolling-CV forecast, SHAP beeswarm/waterfall**, CI convergence, heatmaps, Tornado, 3D surface, MCDA & GIFs | `apply_theme`, `sci_style`, `save_figure`, `plot_pareto_front`, `plot_ode_ensemble`, `plot_phase_portrait`, `plot_bifurcation`, `plot_forecast_comparison`, `plot_shap_summary`, `plot_shap_waterfall`, `plot_convergence_comparison`, `plot_correlation_heatmap`, `plot_tornado`, `plot_response_surface`, `plot_mcda_dashboard` |
-| **`optivis.export`** *(v2.0)* | One-click COMAP-ready LaTeX `booktabs` three-line tables (idempotent math-safe escaping + bold-best) and single-source-of-truth `\newcommand` metric macros | `to_booktabs_table`, `export_latex_macros`, `escape_latex` |
+| **`optivis.export`** *(v2.0)* | One-click publication-ready LaTeX `booktabs` three-line tables (idempotent math-safe escaping + bold-best) and single-source-of-truth `\newcommand` metric macros | `to_booktabs_table`, `export_latex_macros`, `escape_latex` |
 
 ### Installation
 
@@ -253,7 +253,7 @@ pytest -v
 
 ### 项目简介
 
-**`OptiVis-Toolkit`** 是一套专为 **美国大学生数学建模竞赛（MCM/ICM）**、**全国大学生数学建模竞赛（CUMCM）** 以及科研论文实验设计的模块化 Python 科学计算与顶刊级可视化工具库。
+**`OptiVis-Toolkit`** 是一套面向 **科研论文实验、定量建模与工程优化** 的模块化 Python 科学计算与顶刊级可视化工具库。
 
 项目遵循高内聚、低耦合的工程规范，全量提供 **Python Type Hints**、详尽注释、`pyproject.toml` 标准打包配置与完整的 `pytest` 单元测试，开箱即可完成从“脏数据清洗 → 启发式/路径优化 → 综合评价与灵敏度校验 → *Nature/Science* 风格高颜值图表与动态 GIF 导出”的全链路工作流。
 
@@ -270,7 +270,7 @@ pytest -v
    - **NSGA-II 多目标帕累托优化器（v2.0 新增）**：支持混合极大/极小多目标（SBX 交叉 + 多项式变异 + 快速非支配排序 + 拥挤距离），自动追踪精确 2D 超体积收敛并定位折中拐点（Knee Point）。
    - **图论与网格路径规划**（`AStarPlanner` / `DijkstraPlanner` / `GridMap`）：支持 2D 障碍+高代价地形网格与一般加权图，记录搜索波前用于动画回放。
 
-3. **`optivis/modeling/`（v2.0 新增：美赛 A/C 题核心建模引擎）**
+3. **`optivis/modeling/`（v2.0 新增：连续动力学、时序预测与可解释性引擎）**
    - **连续动力学求解与稳定性分析（`ODESystem`）**：封装 `RK45/Radau/BDF` 积分器、蒙特卡洛参数不确定性 50%/95% 置信轨迹带、2D 相平面流场 + 雅可比特征值平衡点分类以及 1D 分岔扫描（内置 Lotka-Volterra / SEIR / Van der Pol 预设）。
    - **防泄露滚动时序预测基准（`TimeSeriesBenchmarker`）**：严格采用 `TimeSeriesSplit` 杜绝未来数据泄露，内置 4 类基线模型滚动对比、递归多步残差自助法 80%/95% 预测区间与 Shapiro-Wilk / Ljung-Box 残差诊断。
    - **模型无关可解释性（`ModelExplainer`）**：基于对偶置换采样的精确效率 Shapley 值（$\max |\sum \phi_j + \phi_0 - f(x)| < 10^{-14}$，纯 NumPy 零 C 扩展依赖）与带 95% 置信区间的置换重要度。
@@ -280,12 +280,12 @@ pytest -v
    - **层次分析法（`AHPAnalyzer`）**：自动执行 Saaty `CR < 0.10` 一致性检验与最大偏差元素定位。
    - **灰色关联分析（`GreyRelationalAnalysis`）** 与 **灵敏度分析器（`SensitivityAnalyzer`）**（OAT 龙卷风、2D 响应曲面、蒙特卡洛权重排名稳定性）。
 
-5. **`optivis/sciplot/`（美赛 O 奖 / 科研顶刊级绘图引擎）**
+5. **`optivis/sciplot/`（科研顶刊级绘图引擎）**
    - 内置 *Nature (NPG)*、*Science (AAAS)*、*The Lancet*、*Okabe-Ito* 色板，支持 300+ DPI PNG 及 TrueType 内嵌 PDF / SVG 矢量图一键导出。
    - 共计 **11 套高颜值模板与动图**：包含 v2.0 新增的 **NSGA-II 帕累托与超体积双联图、ODE 置信带 + 相平面图、3 联时序预测与残差诊断面板、SHAP 双栏条形+蜂群图 & 瀑布图**，以及收敛带状图、分离式气泡热力图、龙卷风图、2D/3D 曲面、MCDA 三联仪表盘与双动态 GIF。
 
 6. **`optivis/export/`（v2.0 新增：LaTeX `booktabs` 论文直连导出）**
-   - `to_booktabs_table`：自动把 `DataFrame` 转为 COMAP 规范三线表（幂等防冲突数学转义 + 自动最优值/最优行加粗 + 表注）。
+   - `to_booktabs_table`：自动把 `DataFrame` 转为顶刊规范三线表（幂等防冲突数学转义 + 自动最优值/最优行加粗 + 表注）。
    - `export_latex_macros`：将关键模型数值导出为 `\newcommand` 单源宏，彻底杜绝摘要、正文与表格数字打架。
 
 ### 仓库目录结构
@@ -302,10 +302,10 @@ OptiVis-Toolkit/
 │   └── export/                 # [v2.0] LaTeX booktabs 三线表与单源数值宏导出
 ├── examples/
 │   ├── run_all_demos.py        # 一键跑通全部模块并导出 11 套实测图表与动图
-│   └── run_v2_demos.py         # 单独复现 v2.0 四大美赛 A/C 题重磅图（08..11）
+│   └── run_v2_demos.py         # 单独复现 v2.0 四大动力学/时序/SHAP 科研图（08..11）
 ├── assets/
 │   └── gallery/                # 实测 300 DPI PNG 配图（9 张）与动态 GIF（2 张）
-├── tests/                      # 覆盖全部六大模块的 49 项 pytest 单元测试（0 warnings）
+├── tests/                      # 覆盖全部六大模块的 50 项 pytest 单元测试（0 warnings）
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
@@ -332,4 +332,4 @@ pytest -v
 
 ## License
 
-Released under the [MIT License](LICENSE). Feel free to star, fork, and customize for your mathematical modeling competitions and scientific research!
+Released under the [MIT License](LICENSE). Feel free to star, fork, and customize for your scientific research and quantitative modeling workflows!
